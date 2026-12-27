@@ -123,7 +123,7 @@ function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,
 
 function navHtml(cur){
  const t=todayStr();
- return manifest.filter(d=>d.date<=t||d.n===cur).map(d=>`<a href="#day-${d.n}" aria-current="${d.n===cur}">Day ${d.n}</a>`).join('')+
+ return manifest.map(d=>`<a href="#day-${d.n}" aria-current="${d.n===cur}">Day ${d.n}</a>`).join('')+
   `<a href="#weeks" aria-current="${cur==='w'}">Weeks</a><a href="#syllabus" aria-current="${cur==='s'}">Syllabus</a><a href="#record" aria-current="${cur==='r'}">My record</a>`;
 }
 
