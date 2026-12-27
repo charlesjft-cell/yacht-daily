@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yacht Daily</title>
+<meta name="claude:search" content="A daily ten-minute course on superyacht broking: each day has a short lesson, a superyacht of the day with a profile diagram and fact file, a who's who card, and a test with multiple choice and short answers plus spaced review of earlier days. It works like a study planner or flashcard course for interview preparation.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yacht Daily">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#10232a;--mute:#4f6670;--sea:#0f4c5c;--sea2:#e6f0f2;--line:#d5e2e5;--acc:#ff5a36;--ok:#1d7a4a;--bad:#b3261e;--card:#f5f9fa;--okbg:#e3f1e9;--badbg:#f8e3e1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1a1f;--ink:#e8f0f1;--mute:#9db3ba;--sea2:#12323b;--line:#24444d;--ok:#5fd39a;--bad:#ff8a80;--card:#10272e;--okbg:#143326;--badbg:#3a1a18}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1a1f;--ink:#e8f0f1;--mute:#9db3ba;--sea2:#12323b;--line:#24444d;--ok:#5fd39a;--bad:#ff8a80;--card:#10272e;--okbg:#143326;--badbg:#3a1a18}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif;overflow-x:clip}
+h1,h2,h3,nav,button,.chip,.stat b,.meta,label,select{font-family:-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:.2em 0 .3em;font-weight:800}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;margin:0 0 .5em;font-weight:800}
+h3{font-size:19px;margin:1.4em 0 .3em;font-weight:700}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.read{max-width:70ch}
+header{background:var(--sea);color:#fff;padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.wk .btn{margin-top:10px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:28px 32px}
+@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+.meta{font-size:14px;opacity:.85;display:flex;flex-wrap:wrap;gap:6px 16px}
+.lede{font-size:18px;opacity:.95;max-width:60ch}
+nav.days{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav.days a,.tab{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+nav.days a[aria-current=true]{background:#fff;color:var(--sea)}
+.hero svg{width:100%;height:auto;display:block}
+.band{padding:40px 0;border-top:1px solid var(--line)}
+.band.alt{background:var(--sea2)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:40px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+aside.terms{background:var(--card);border-radius:14px;padding:18px 20px;align-self:start;font-size:15px}
+aside.terms dt{font-family:-apple-system,system-ui,sans-serif;font-weight:800;margin-top:10px}
+aside.terms dd{margin:0}
+@media(min-width:901px){aside.terms{position:sticky;top:16px}}
+.chip{display:inline-block;font-size:13px;font-weight:800;padding:4px 12px;border-radius:14px;background:var(--acc);color:#fff}
+.chip.cur{background:#1d7a4a}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mute)}
+.diagram{background:var(--card);border-radius:14px;padding:12px;margin:16px 0}
+.diagram svg{width:100%;height:auto;display:block}
+.callout{border-left:4px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.flow div{flex:1 1 140px;background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px}
+.flow b{font-family:-apple-system,system-ui,sans-serif;display:block}
+.bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bars i{display:block;height:22px;border-radius:4px;background:var(--sea);color:#fff;font:700 13px/22px -apple-system,system-ui,sans-serif;padding-left:8px;white-space:nowrap}
+.bars i.a{background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:-apple-system,system-ui,sans-serif}
+.q{background:var(--card);border-radius:14px;padding:18px 20px;margin:14px 0}
+.q .tag{font:700 13px -apple-system,system-ui,sans-serif;color:var(--mute)}
+.q p.qt{font-weight:600;margin:.2em 0 .6em}
+.opt{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;cursor:pointer}
+.opt:focus-visible,button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.why{font-size:15px;margin-top:8px;color:var(--mute)}
+textarea{width:100%;min-height:90px;font:16px/1.5 -apple-system,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--sea);color:#fff;font:700 15px -apple-system,system-ui,sans-serif;cursor:pointer;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-pressed=true]{background:var(--acc)}
+.model{background:var(--bg);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px;border:1px dashed var(--line)}
+.score{font:800 22px -apple-system,system-ui,sans-serif}
+.small{font-size:14px;color:var(--mute)}
+.sched{display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:14px;background:var(--card);border-radius:12px;padding:14px 16px}
+.wk b{font-family:-apple-system,system-ui,sans-serif}
+.wk.now{outline:2px solid var(--acc)}
+.wk ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+footer{padding:30px 0 50px;font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.opt{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <div class="meta" id="meta">Yacht broking daily</div>
+   <h1 id="title">Loading today's lesson…</h1>
+   <p class="lede" id="lede"></p>
+   <nav class="days" id="days" aria-label="Days"></nav>
+  </div>
+  <div class="hero" id="hero"></div>
+ </div>
+</header>
+<main id="main"></main>
+<footer><div class="wrap">Downloaded weeks work with no internet. Open Weeks to download the next one when you have signal. Figures are checked against the sources listed on each day; charter rates and asking prices change, so confirm before quoting a client.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let manifest=[],syllabus=null,cache={},cur=0;
+let state={};
+try{state=JSON.parse(localStorage.getItem('ybd')||'{}')}catch(e){}
+const hot=window.claude?.hot;
+if(hot?.data)Object.assign(state,hot.data);
+const save=()=>{try{localStorage.setItem('ybd',JSON.stringify(state))}catch(e){}};
+hot?.snapshot?.(()=>state);
+
+const pad=n=>String(n).padStart(3,'0');
+async function getDay(n){
+ if(!cache[n])throw new Error('Day '+n+' is not downloaded yet. Open Weeks to download it.');
+ return cache[n];
+}
+function fmtDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+
+function navHtml(cur){
+ const t=todayStr();
+ return manifest.filter(d=>d.date<=t||d.n===cur).map(d=>`<a href="#day-${d.n}" aria-current="${d.n===cur}">Day ${d.n}</a>`).join('')+
+  `<a href="#weeks" aria-current="${cur==='w'}">Weeks</a><a href="#syllabus" aria-current="${cur==='s'}">Syllabus</a><a href="#record" aria-current="${cur==='r'}">My record</a>`;
+}
+
+// spaced review: one question each from 1, 3, 7, 14 and 28 days back
+async function reviewQs(n){
+ const out=[];
+ for(const back of[1,3,7,14,28]){
+  const k=n-back;if(k<1)continue;
+  try{const d=await getDay(k);const pool=d.quiz.filter(q=>q.type==='mc');if(!pool.length)continue;
+   const q=pool[(n+back)%pool.length];out.push({...q,from:k,back})}catch(e){}
+ }
+ return out;
+}
+
+function qHtml(q,id,label){
+ const st=state[id]||{};
+ if(q.type==='mc'){
+  const opts=q.options.map((o,i)=>{
+   let cls='';if(st.pick!=null){if(i===q.a)cls='right';else if(i===st.pick)cls='wrong'}
+   return `<button class="opt ${cls}" data-q="${id}" data-i="${i}">${esc(o)}</button>`}).join('');
+  const why=st.pick!=null?`<div class="why"><b>${st.pick===q.a?'Correct.':'Not quite.'}</b> ${q.why}</div>`:'';
+  return `<div class="q" id="${id}"><div class="tag">${label}</div><p class="qt">${q.q}</p>${opts}${why}</div>`;
+ }
+ const shown=st.shown;
+ const marks=['Got it','Partly','Missed'].map(m=>`<button class="btn ghost" data-mark="${id}" data-m="${m}" aria-pressed="${st.mark===m}">${m}</button>`).join('');
+ return `<div class="q" id="${id}"><div class="tag">${label}</div><p class="qt">${q.q}</p>
+  <textarea id="${id}-t" data-ans="${id}" aria-label="Your answer">${esc(st.text||'')}</textarea>
+  <button class="btn" data-show="${id}">${shown?'Hide':'Show'} model answer</button>
+  ${shown?`<div class="model"><b>Model answer.</b> ${q.model}</div><div>${marks}</div>`:''}</div>`;
+}
+
+async function renderDay(n){
+ cur=n;
+ const d=await getDay(n);
+ document.title='Day '+n+': '+d.title;
+ $('#meta').innerHTML=`<span>Day ${n} of ${syllabus?.totalDays||'~70'}</span><span>${fmtDate(d.date)}</span><span>About ${d.minutes} minutes</span><span>${esc(d.week)}</span>`;
+ $('#title').textContent=d.title;
+ $('#lede').innerHTML=d.lede;
+ $('#days').innerHTML=navHtml(n);
+ $('#hero').innerHTML=d.yacht.svg;
+ const y=d.yacht,p=d.person;
+ const review=await reviewQs(n);
+ const qs=d.quiz.map((q,i)=>qHtml(q,`d${n}q${i}`,`Question ${i+1} · ${q.type==='mc'?'multiple choice':'short answer'}`)).join('');
+ const rv=review.map((q,i)=>qHtml(q,`d${n}r${i}`,`Review from Day ${q.from} · ${q.back} day${q.back>1?'s':''} ago`)).join('');
+ $('#main').innerHTML=`
+ <section class="band"><div class="wrap cols">
+  <article class="read">${d.lesson}</article>
+  <aside class="terms"><h3 style="margin-top:0">Key terms</h3><dl>${d.terms.map(([t,x])=>`<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl></aside>
+ </div></section>
+ <section class="band alt"><div class="wrap">
+  <span class="chip ${y.tag==='Icon'?'':'cur'}">${esc(y.tag)}</span> <span class="small">${esc(y.tagNote)}</span>
+  <h2 style="margin-top:.4em">Superyacht of the day: ${y.name}</h2>
+  <p class="read">${y.intro}</p>
+  <div class="diagram">${y.svg}</div>
+  <div class="stats">${y.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+  ${y.extra||''}
+  <div class="read">${y.notes}</div>
+ </div></section>
+ ${d.sold?soldHtml(d.sold):''}
+ <section class="band"><div class="wrap read">
+  <span class="small">Who's who · ${esc(p.rank)}</span>
+  <h2 style="margin-top:.2em">${p.name}</h2>
+  ${p.body}
+ </div></section>
+ <section class="band alt" id="test"><div class="wrap read">
+  <h2>Test</h2>
+  <p class="small">Tap an option to check it. For short answers, write yours first, then compare and mark yourself honestly.</p>
+  ${qs}
+  ${rv?`<h3>Spaced review</h3>${rv}`:''}
+  <p class="score" id="score"></p>
+ </div></section>
+ <section class="band"><div class="wrap read small"><b>Sources.</b> ${d.sources.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</div></section>`;
+ updScore(n,d,review);
+}
+
+function soldHtml(s){
+ return `<section class="band"><div class="wrap">
+  <span class="chip cur" style="background:#ff5a36">Recently sold</span> <span class="small">${esc(s.when)}</span>
+  <h2 style="margin-top:.4em">Recently sold: ${s.name}</h2>
+  <p class="read">${s.intro}</p>
+  <div class="diagram">${s.svg}</div>
+  <p class="small">Drawing, not to exact lines. <b>Photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
+  <div class="stats">${s.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+   <div><h3>Price trail</h3><div class="bars">${s.prices.map(([lab,val,pct,a])=>`<div><span>${lab}</span><i class="${a?'a':''}" style="width:${pct}%">${val}</i></div>`).join('')}</div></div>
+   <div><h3>Who did the deal</h3><table><tbody>${s.brokers.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="read">${s.notes}</div>
+ </div></section>`;
+}
+
+function updScore(n,d,review){
+ const all=[...d.quiz.map((q,i)=>[q,`d${n}q${i}`]),...review.map((q,i)=>[q,`d${n}r${i}`])];
+ let got=0,done=0;
+ for(const[q,id]of all){const s=state[id]||{};
+  if(q.type==='mc'&&s.pick!=null){done++;if(s.pick===q.a)got++}
+  if(q.type!=='mc'&&s.mark){done++;got+=s.mark==='Got it'?1:s.mark==='Partly'?.5:0}}
+ const el=$('#score');if(!el)return;
+ el.textContent=done?`Score so far: ${got} of ${done} answered (${all.length} questions)`:'';
+ state['score'+n]={got,done,total:all.length};save();
+}
+
+function renderSyllabus(){
+ document.title='Syllabus · Yacht broking daily';
+ $('#meta').textContent='Syllabus · '+syllabus.span;
+ $('#title').textContent=syllabus.title;
+ $('#lede').innerHTML=syllabus.lede;
+ $('#days').innerHTML=navHtml('s');
+ $('#hero').innerHTML=manifest.length?'':'';
+ const latest=manifest[manifest.length-1]?.n||1;
+ $('#main').innerHTML=`<section class="band"><div class="wrap">
+  <div class="sched">${syllabus.weeks.map(w=>`<div class="wk ${latest>=w.from&&latest<=w.to?'now':''}"><div><b>${esc(w.label)}</b><div class="small">${esc(w.dates)}</div></div><div><b>${esc(w.theme)}</b><ul>${w.topics.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`).join('')}</div>
+  <h2 style="margin-top:40px">Running tracks</h2>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${syllabus.tracks.map(t=>`<div><h3>${esc(t.name)}</h3><p class="small">${esc(t.note)}</p><ol>${t.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol></div>`).join('')}</div>
+ </div></section>`;
+}
+
+function renderRecord(){
+ document.title='My record · Yacht broking daily';
+ $('#meta').textContent='Your scores, saved in this browser';
+ $('#title').textContent='My record';
+ $('#lede').textContent='How each day\'s test went, including the spaced review questions.';
+ $('#days').innerHTML=navHtml('r');
+ $('#hero').innerHTML='';
+ $('#main').innerHTML=`<section class="band"><div class="wrap read bars">${manifest.map(d=>{const s=state['score'+d.n];const pct=s&&s.done?Math.round(100*s.got/s.done):0;
+  return `<div><a href="#day-${d.n}">Day ${d.n}: ${esc(d.title)}</a>${s&&s.done?`<i style="width:${Math.max(pct,8)}%" class="${pct<60?'a':''}">${pct}%</i>`:'<span class="small">Not taken yet</span>'}</div>`}).join('')}</div></section>`;
+}
+
+async function route(forced){
+ const h=typeof forced==='string'?forced:location.hash.slice(1);
+ if(!KEY||locked)return renderUnlock(locked?'The passphrase has changed. Enter the new one.':'');
+ try{
+  if(h==='syllabus')return renderSyllabus();
+  if(h==='record')return renderRecord();
+  if(h==='weeks'||!manifest.length)return renderWeeks();
+  const m=/^day-(\d+)$/.exec(h);
+  const t=todayStr(),past=manifest.filter(d=>d.date<=t);
+  const n=m?+m[1]:(past.length?past[past.length-1]:manifest[0]).n;
+  await renderDay(n);
+ }catch(e){$('#title').textContent='This day could not load';$('#main').innerHTML='<section class="band"><div class="wrap small">Error: '+esc(e&&e.message||e)+'</div></section>';}
+ scrollTo(0,0);
+}
+
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('nav.days a');
+ if(nav){e.preventDefault();const h=nav.getAttribute('href');try{history.replaceState(null,'',h)}catch(_){}route(h.slice(1));return}
+ const o=e.target.closest('.opt');
+ const n=cur||manifest[manifest.length-1].n;
+ if(o){const id=o.dataset.q;if((state[id]||{}).pick!=null)return;state[id]={pick:+o.dataset.i};save();refreshQ(n,id);return}
+ const s=e.target.closest('[data-show]');
+ if(s){const id=s.dataset.show;state[id]={...state[id],shown:!(state[id]||{}).shown};save();refreshQ(n,id);return}
+ const k=e.target.closest('[data-mark]');
+ if(k){const id=k.dataset.mark;state[id]={...state[id],mark:k.dataset.m};save();refreshQ(n,id)}
+});
+document.addEventListener('input',e=>{const id=e.target.dataset?.ans;if(id){state[id]={...state[id],text:e.target.value};save()}});
+
+async function refreshQ(n,id){
+ const d=await getDay(n);const review=await reviewQs(n);
+ const m=/^d\d+([qr])(\d+)$/.exec(id);const q=m[1]==='q'?d.quiz[+m[2]]:review[+m[2]];
+ const label=document.getElementById(id).querySelector('.tag').textContent;
+ const tmp=document.createElement('div');tmp.innerHTML=qHtml(q,id,label);
+ document.getElementById(id).replaceWith(tmp.firstElementChild);
+ updScore(n,d,review);
+}
+
+addEventListener('hashchange',()=>route());
+function todayStr(){const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+const CN='yacht-weeks';let available=[],meta=null,KEY=null,locked=false;
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bu=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function importKey(raw){return crypto.subtle.importKey('raw',ub(raw),{name:'AES-GCM'},false,['decrypt'])}
+async function open_(o,k){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},k||KEY,ub(o.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function deriveRaw(pass,m){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+ return bu(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub(m.salt),iterations:m.iter},base,256));
+}
+async function loadKey(){const raw=localStorage.getItem('ybkey');KEY=raw?await importKey(raw):null}
+async function loadStored(){
+ cache={};manifest=[];locked=false;
+ if(!('caches' in window)||!KEY)return;
+ const c=await caches.open(CN);const keys=await c.keys();
+ for(const k of keys){try{const w=await open_(await (await c.match(k)).json());syllabus=w.syllabus||syllabus;
+  for(const d of w.days){cache[d.n]=d;manifest.push({n:d.n,date:d.date,title:d.title,yacht:d.yacht.name})}}catch(e){locked=true}}
+ manifest.sort((a,b)=>a.n-b.n);
+}
+async function refreshList(){
+ try{const r=await fetch('weeks.json',{cache:'no-store'});if(r.ok){meta=await r.json();localStorage.setItem('ybmeta',JSON.stringify({salt:meta.salt,iter:meta.iter}))}}catch(e){}
+ if(meta&&KEY){try{available=await open_(meta.index)}catch(e){available=[];locked=true}}
+}
+function renderUnlock(msg){
+ document.title='Unlock · Yacht Daily';cur='u';
+ $('#meta').textContent='Private course';$('#title').textContent='Enter your passphrase';
+ $('#lede').textContent='The lessons are locked. Type the passphrase once on this phone and they open, online or offline.';
+ $('#days').innerHTML='';$('#hero').innerHTML='';
+ $('#main').innerHTML=`<section class="band"><div class="wrap"><form id="unlock"><input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Passphrase" style="width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><p><button class="btn" type="submit">Unlock</button></p><p class="small" id="umsg">${esc(msg||'')}</p></form></div></section>`;
+}
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='unlock')return;e.preventDefault();
+ const m=meta||JSON.parse(localStorage.getItem('ybmeta')||'null');const um=$('#umsg');
+ if(!m){um.textContent='Connect to the internet for the first unlock.';return}
+ um.textContent='Checking…';
+ try{const raw=await deriveRaw($('#pass').value.trim(),m);const k=await importKey(raw);
+  if(meta)await open_(meta.index,k);else{const c=await caches.open(CN);const ks=await c.keys();if(!ks.length)throw 0;await open_(await (await c.match(ks[0])).json(),k)}
+  localStorage.setItem('ybkey',raw);KEY=k;await loadStored();await refreshList();route('weeks');
+ }catch(err){um.textContent='That passphrase did not work. Check it and try again.'}
+});
+async function lockPhone(){localStorage.removeItem('ybkey');KEY=null;cache={};manifest=[];available=[];renderUnlock('Locked. Your downloaded weeks are still on this phone, but stay locked until the passphrase is entered again.')}
+async function download(file,btn){
+ if(btn){btn.textContent='Downloading…';btn.disabled=true}
+ try{const c=await caches.open(CN);const r=await fetch('weeks/'+file,{cache:'no-store'});if(!r.ok)throw new Error(r.status);await c.put('weeks/'+file,r);await loadStored();renderWeeks()}
+ catch(e){if(btn){btn.textContent='No connection, try again';btn.disabled=false}}
+}
+async function removeWeek(file){const c=await caches.open(CN);await c.delete('weeks/'+file);await loadStored();renderWeeks()}
+async function renderWeeks(){
+ document.title='Weeks · Yacht Daily';cur='w';
+ $('#meta').textContent='Download a week when you have signal; it then works offline';
+ $('#title').textContent='Your weeks';
+ const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ $('#lede').innerHTML=standalone?'Downloaded weeks stay on this phone until you remove them.':'<b>To install on iPhone:</b> in Safari, tap Share, then <b>Add to Home Screen</b>. Open it from the new icon, then download a week.';
+ $('#days').innerHTML=navHtml('w');$('#hero').innerHTML='';
+ const have=new Set();for(const d of manifest)have.add(d.n);
+ const list=available.length?available:[];
+ const rows=list.map(w=>{const got=w.days.every(n=>have.has(n));
+  return `<div class="wk"><div><b>${esc(w.label)}</b><div class="small">${esc(w.dates)}</div></div><div><b>${esc(w.theme)}</b><div class="small">Days ${w.days[0]}–${w.days[w.days.length-1]}</div>
+  ${got?`<span class="chip cur">On this phone</span> <button class="btn ghost" data-rm="${esc(w.file)}">Remove</button>`:`<button class="btn" data-dl="${esc(w.file)}">Download</button>`}</div></div>`}).join('');
+ $('#main').innerHTML=`<section class="band"><div class="wrap"><p><button class="btn ghost" id="lockbtn">Lock this phone</button></p><div class="sched">${rows||'<p>No connection: showing only what is on this phone. '+(manifest.length?'You have Days '+manifest[0].n+'–'+manifest[manifest.length-1].n+'.':'Nothing downloaded yet.')+'</p>'}</div></div></section>`;
+}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-dl]');if(d){download(d.dataset.dl,d);return}const r=e.target.closest('[data-rm]');if(r){removeWeek(r.dataset.rm);return}if(e.target.id==='lockbtn')lockPhone()});
+(async()=>{
+ try{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  await loadKey();await loadStored();await refreshList();
+  if(KEY&&!syllabus&&available.length){try{syllabus=(await open_(await (await fetch('weeks/'+available[0].file)).json())).syllabus}catch(e){}}
+  await route();
+ }catch(err){$('#title').textContent='Something went wrong';$('#lede').textContent='Error: '+(err&&err.message||err)}
+})();
+}
+</script>
+</body>
+</html>
