@@ -53,6 +53,7 @@ aside.terms dd{margin:0}
 .stat span{font-size:14px;color:var(--mute)}
 .diagram{background:var(--card);border-radius:14px;padding:12px;margin:16px 0}
 .diagram svg{width:100%;height:auto;display:block}
+.photo{margin:0}.photo img{width:100%;height:auto;display:block;border-radius:8px}.photo figcaption{font-size:.72em;opacity:.7;margin-top:.3em}
 .callout{border-left:4px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0}
 .flow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .flow div{flex:1 1 140px;background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px}
@@ -105,6 +106,7 @@ footer{padding:30px 0 50px;font-size:14px;color:var(--mute)}
 <script>
 {
 const $=s=>document.querySelector(s);
+const pic=(o,hero)=>o.photo?`<figure class="photo${hero?' herophoto':''}"><img src="${esc(o.photo.src)}" alt="Photo of ${esc(o.name)}" loading="lazy"><figcaption>Photo: ${esc(o.photo.credit)}</figcaption></figure>`:o.svg;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let manifest=[],syllabus=null,cache={},cur=0;
 let state={};
@@ -163,7 +165,7 @@ async function renderDay(n){
  $('#title').textContent=d.title;
  $('#lede').innerHTML=d.lede;
  $('#days').innerHTML=navHtml(n);
- $('#hero').innerHTML=d.yacht.svg;
+ $('#hero').innerHTML=pic(d.yacht,1);
  const y=d.yacht,p=d.person;
  const review=await reviewQs(n);
  const qs=d.quiz.map((q,i)=>qHtml(q,`d${n}q${i}`,`Question ${i+1} · ${q.type==='mc'?'multiple choice':'short answer'}`)).join('');
@@ -177,7 +179,7 @@ async function renderDay(n){
   <span class="chip ${y.tag==='Icon'?'':'cur'}">${esc(y.tag)}</span> <span class="small">${esc(y.tagNote)}</span>
   <h2 style="margin-top:.4em">Superyacht of the day: ${y.name}</h2>
   <p class="read">${y.intro}</p>
-  <div class="diagram">${y.svg}</div>
+  <div class="diagram">${pic(y)}</div>
   <div class="stats">${y.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   ${y.extra||''}
   <div class="read">${y.notes}</div>
@@ -204,8 +206,8 @@ function soldHtml(s){
   <span class="chip cur" style="background:#ff5a36">Recently sold</span> <span class="small">${esc(s.when)}</span>
   <h2 style="margin-top:.4em">Recently sold: ${s.name}</h2>
   <p class="read">${s.intro}</p>
-  <div class="diagram">${s.svg}</div>
-  <p class="small">Drawing, not to exact lines. <b>Photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
+  <div class="diagram">${pic(s)}</div>
+  <p class="small">${s.photo?'':'Drawing, not to exact lines. '}<b>More photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
   <div class="stats">${s.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
    <div><h3>Price trail</h3><div class="bars">${s.prices.map(([lab,val,pct,a])=>`<div><span>${lab}</span><i class="${a?'a':''}" style="width:${pct}%">${val}</i></div>`).join('')}</div></div>
