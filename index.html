@@ -329,16 +329,26 @@ document.addEventListener('submit',async e=>{
  um.textContent='Checking…';
  try{const raw=await deriveRaw($('#pass').value.trim(),m);const k=await importKey(raw);
   if(meta)await open_(meta.index,k);else{const c=await caches.open(CN);const ks=await c.keys();if(!ks.length)throw 0;await open_(await (await c.match(ks[0])).json(),k)}
-  localStorage.setItem('ybkey',raw);KEY=k;await loadStored();await refreshList();route('weeks');
+  localStorage.setItem('ybkey',raw);KEY=k;await loadStored();await refreshList();route('weeks');autoRefresh();
  }catch(err){um.textContent='That passphrase did not work. Check it and try again.'}
 });
 async function lockPhone(){localStorage.removeItem('ybkey');KEY=null;cache={};manifest=[];available=[];renderUnlock('Locked. Your downloaded weeks are still on this phone, but stay locked until the passphrase is entered again.')}
 async function download(file,btn){
  if(btn){btn.textContent='Downloading…';btn.disabled=true}
- try{const c=await caches.open(CN);const r=await fetch('weeks/'+file,{cache:'no-store'});if(!r.ok)throw new Error(r.status);await c.put('weeks/'+file,r);await loadStored();renderWeeks()}
+ try{const c=await caches.open(CN);const r=await fetch('weeks/'+file,{cache:'no-store'});if(!r.ok)throw new Error(r.status);await c.put('weeks/'+file,r);const w=available.find(x=>x.file===file);setHash(file,w&&w.h);await loadStored();renderWeeks()}
  catch(e){if(btn){btn.textContent='No connection, try again';btn.disabled=false}}
 }
-async function removeWeek(file){const c=await caches.open(CN);await c.delete('weeks/'+file);await loadStored();renderWeeks()}
+function hashes(){try{return JSON.parse(localStorage.getItem('ybhash')||'{}')}catch(e){return {}}}
+function setHash(file,h){const m=hashes();if(h)m[file]=h;else delete m[file];try{localStorage.setItem('ybhash',JSON.stringify(m))}catch(e){}}
+async function autoRefresh(){ // fetch newer copies of weeks already on the phone; keep the old copy if anything fails
+ if(!KEY||!available.length||!('caches' in window))return;
+ const c=await caches.open(CN);const m=hashes();let changed=0;
+ for(const w of available){const k='weeks/'+w.file;
+  if(!w.h||!(await c.match(k))||m[w.file]===w.h)continue;
+  try{const r=await fetch(k,{cache:'no-store'});if(!r.ok)continue;const body=await r.clone().json();await open_(body);await c.put(k,r);setHash(w.file,w.h);changed++}catch(e){}}
+ if(changed){await loadStored();if(cur==='w')renderWeeks()}
+}
+async function removeWeek(file){setHash(file,null);const c=await caches.open(CN);await c.delete('weeks/'+file);await loadStored();renderWeeks()}
 async function renderWeeks(){
  document.title='Weeks · Yacht Daily';cur='w';
  $('#meta').textContent='Download a week when you have signal; it then works offline';
@@ -357,7 +367,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-dl]');if(d
 (async()=>{
  try{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  await loadKey();await loadStored();await refreshList();
+  await loadKey();await loadStored();await refreshList();setTimeout(autoRefresh,0);
   if(KEY&&!syllabus&&available.length){try{syllabus=(await open_(await (await fetch('weeks/'+available[0].file)).json())).syllabus}catch(e){}}
   await route();
  }catch(err){$('#title').textContent='Something went wrong';$('#lede').textContent='Error: '+(err&&err.message||err)}
