@@ -179,7 +179,7 @@ async function renderDay(n){
   <span class="chip ${y.tag==='Icon'?'':'cur'}">${esc(y.tag)}</span> <span class="small">${esc(y.tagNote)}</span>
   <h2 style="margin-top:.4em">Superyacht of the day: ${y.name}</h2>
   <p class="read">${y.intro}</p>
-  <div class="diagram">${pic(y)}</div>
+  <div class="diagram">${pic(y)}</div>${y.photos&&y.photos.length?`<p class="small">${y.photo?'':'Drawing, not to exact lines. '}<b>See photos:</b> ${y.photos.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>`:''}
   <div class="stats">${y.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   ${y.extra||''}
   <div class="read">${y.notes}</div>
@@ -207,7 +207,7 @@ function soldHtml(s){
   <h2 style="margin-top:.4em">Recently sold: ${s.name}</h2>
   <p class="read">${s.intro}</p>
   <div class="diagram">${pic(s)}</div>
-  <p class="small">${s.photo?'':'Drawing, not to exact lines. '}<b>More photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
+  <p class="small">${s.photo?'':'Drawing, not to exact lines. '}<b>See photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
   <div class="stats">${s.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
    <div><h3>Price trail</h3><div class="bars">${s.prices.map(([lab,val,pct,a])=>`<div><span>${lab}</span><i class="${a?'a':''}" style="width:${pct}%">${val}</i></div>`).join('')}</div></div>
