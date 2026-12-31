@@ -106,7 +106,19 @@ footer{padding:30px 0 50px;font-size:14px;color:var(--mute)}
 <script>
 {
 const $=s=>document.querySelector(s);
-const pic=(o,hero)=>o.photo?`<figure class="photo${hero?' herophoto':''}"><img src="${esc(o.photo.src)}" alt="Photo of ${esc(o.name)}" loading="lazy"><figcaption>Photo: ${esc(o.photo.credit)}</figcaption></figure>`:o.svg;
+// Photos Charlie adds on the phone: kept in IndexedDB on this phone only, never uploaded, separate from the weeks.
+let MY={};const pk=o=>String(o.name).split(',')[0].trim();
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('yacht-myphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbDo(mode,fn){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('p',mode);const st=t.objectStore('p');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+async function loadMine(){try{const db=await idb();await new Promise(res=>{const t=db.transaction('p','readonly');const c=t.objectStore('p').openCursor();c.onsuccess=()=>{const k=c.result;if(k){MY[k.key]=k.value;k.continue()}else res()};c.onerror=()=>res()})}catch(e){}}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const sc=Math.min(1,1200/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>rej(new Error('not an image'));im.src=u})}
+async function addMine(key,file){const data=await shrink(file);await idbDo('readwrite',st=>st.put(data,key));MY[key]=data;if(typeof cur==='number')renderDay(cur)}
+async function removeMine(key){await idbDo('readwrite',st=>st.delete(key));delete MY[key];if(typeof cur==='number')renderDay(cur)}
+const picBtns=o=>{const k=esc(pk(o));return `<p class="small"><label class="btn ghost" style="cursor:pointer">${MY[pk(o)]?'Change my photo':'Add photo'}<input type="file" accept="image/*" data-addpic="${k}" style="display:none"></label>${MY[pk(o)]?` <button class="btn ghost" data-rmpic="${k}">Remove my photo</button>`:''} <span>Saved on this phone only.</span></p>`};
+const pic=(o,hero)=>{const mine=MY[pk(o)];if(mine)return `<figure class="photo${hero?' herophoto':''}"><img src="${mine}" alt="Your photo of ${esc(o.name)}"><figcaption>Your photo</figcaption></figure>`;
+ return o.photo?`<figure class="photo${hero?' herophoto':''}"><img src="${esc(o.photo.src)}" alt="Photo of ${esc(o.name)}" loading="lazy"><figcaption>Photo: ${esc(o.photo.credit)}</figcaption></figure>`:o.svg};
+document.addEventListener('change',e=>{const i=e.target.closest('[data-addpic]');if(i&&i.files&&i.files[0])addMine(i.dataset.addpic,i.files[0]).catch(()=>alert('That photo could not be saved.'))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rmpic]');if(b)removeMine(b.dataset.rmpic)});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let manifest=[],syllabus=null,cache={},cur=0;
 let state={};
@@ -179,7 +191,7 @@ async function renderDay(n){
   <span class="chip ${y.tag==='Icon'?'':'cur'}">${esc(y.tag)}</span> <span class="small">${esc(y.tagNote)}</span>
   <h2 style="margin-top:.4em">Superyacht of the day: ${y.name}</h2>
   <p class="read">${y.intro}</p>
-  <div class="diagram">${pic(y)}</div>${y.photos&&y.photos.length?`<p class="small">${y.photo?'':'Drawing, not to exact lines. '}<b>See photos:</b> ${y.photos.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>`:''}
+  <div class="diagram">${pic(y)}</div>${picBtns(y)}${y.photos&&y.photos.length?`<p class="small">${y.photo||MY[pk(y)]?'':'Drawing, not to exact lines. '}<b>See photos:</b> ${y.photos.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>`:''}
   <div class="stats">${y.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   ${y.extra||''}
   <div class="read">${y.notes}</div>
@@ -206,7 +218,7 @@ function soldHtml(s){
   <span class="chip cur" style="background:#ff5a36">Recently sold</span> <span class="small">${esc(s.when)}</span>
   <h2 style="margin-top:.4em">Recently sold: ${s.name}</h2>
   <p class="read">${s.intro}</p>
-  <div class="diagram">${pic(s)}</div>
+  <div class="diagram">${pic(s)}</div>${picBtns(s)}
   <p class="small">${s.photo?'':'Drawing, not to exact lines. '}<b>See photos:</b> ${s.photos.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(' · ')}</p>
   <div class="stats">${s.stats.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
@@ -367,7 +379,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-dl]');if(d
 (async()=>{
  try{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  await loadKey();await loadStored();await refreshList();setTimeout(autoRefresh,0);
+  await loadMine();await loadKey();await loadStored();await refreshList();setTimeout(autoRefresh,0);
   if(KEY&&!syllabus&&available.length){try{syllabus=(await open_(await (await fetch('weeks/'+available[0].file)).json())).syllabus}catch(e){}}
   await route();
  }catch(err){$('#title').textContent='Something went wrong';$('#lede').textContent='Error: '+(err&&err.message||err)}
